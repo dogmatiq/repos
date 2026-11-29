@@ -62,6 +62,18 @@ module "repo_branding" {
   }
 }
 
+module "repo_design_system" {
+  source      = "./modules/repo"
+  name        = "design-system"
+  description = "Design tokens and React components for Dogmatiq's web interfaces."
+  template    = null
+  languages   = ["js"]
+
+  copyright = {
+    since = 2026
+  }
+}
+
 module "repo_infra" {
   source      = "./modules/repo"
   name        = "infra"
