@@ -53,8 +53,6 @@ jobs:
     uses: dogmatiq/repos/.github/workflows/shared-${workflow.name}.yml@main
     secrets: inherit
     %{~ if length(workflow.permissions) != 0 ~}
-    # What the jobs of the shared workflow may do, unless a job there limits
-    # itself further.
     permissions:
     %{~ for name, access in merge({ contents = "read" }, workflow.permissions) ~}
       ${name}: ${access}

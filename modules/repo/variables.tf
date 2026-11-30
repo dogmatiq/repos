@@ -46,14 +46,7 @@ variable "template" {
 variable "workflow" {
   description = "Override the GitHub Actions workflow, otherwise it is determined based on the specified language"
   type = object({
-    name = optional(string),
-
-    # The permissions that the workflow gets, such as { id-token = "write" },
-    # which publishing to npm requires. Each key is GitHub's name for a
-    # permission, and each value is "read" or "write".
-    #
-    # With an empty map, the workflow gets GitHub's default permissions.
-    # Otherwise it gets those in the map, and may read the repository.
+    name        = optional(string),
     permissions = optional(map(string), {})
   })
   default  = {}
