@@ -56,10 +56,7 @@ jobs:
     # What the jobs of the shared workflow may do, unless a job there limits
     # itself further.
     permissions:
-    %{~ if !contains(workflow.permissions, "contents_write") ~}
-      contents: read
-    %{~ endif ~}
-    %{~ for permission in workflow.permissions ~}
-      ${replace(trimsuffix(permission, "_write"), "_", "-")}: write
+    %{~ for name, access in merge({ contents = "read" }, workflow.permissions) ~}
+      ${replace(name, "_", "-")}: ${access}
     %{~ endfor ~}
     %{~ endif ~}

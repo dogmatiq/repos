@@ -48,13 +48,14 @@ variable "workflow" {
   type = object({
     name = optional(string),
 
-    # The write permissions that the workflow gets, such as "id_token_write",
-    # which publishing to npm requires. Each is GitHub's name for a permission,
-    # with underscores in place of hyphens, followed by "_write".
+    # The permissions that the workflow gets, such as { id_token = "write" },
+    # which publishing to npm requires. Each key is GitHub's name for a
+    # permission, with underscores in place of hyphens, and each value is
+    # "read" or "write".
     #
-    # With an empty list, the workflow gets GitHub's default permissions.
-    # Otherwise it gets the listed ones, and may read the repository.
-    permissions = optional(set(string), [])
+    # With an empty map, the workflow gets GitHub's default permissions.
+    # Otherwise it gets those in the map, and may read the repository.
+    permissions = optional(map(string), {})
   })
   default  = {}
   nullable = true
@@ -85,7 +86,7 @@ locals {
   has_workflow = local.unarchived && var.workflow != null
   workflow = {
     name        = local.has_workflow ? coalesce(var.workflow.name, "ci") : ""
-    permissions = local.has_workflow ? var.workflow.permissions : []
+    permissions = local.has_workflow ? var.workflow.permissions : {}
   }
 
   enable_branch_protection     = local.unarchived && local.has_workflow && !var.private # not supported by private repos on free-tier
