@@ -46,10 +46,16 @@ env:
   DOGMATIQ_TEST_AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
   DOGMATIQ_TEST_DNSIMPLE_TOKEN: ${{ secrets.DNSIMPLE_TOKEN }}
 
+# GitHub rejects this whole workflow if a job asks for a permission that the
+# calling workflow doesn't allow. A job that needs to write something therefore
+# has no "permissions" of its own, and gets whatever the caller allows.
 jobs:
   prepare:
     name: Prepare
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
 
     outputs:
       go: ${{ steps.check.outputs.go }}
@@ -60,6 +66,7 @@ jobs:
       docker: ${{ steps.check.outputs.docker }}
       helm: ${{ steps.check.outputs.helm }}
       adrs: ${{ steps.check.outputs.adrs }}
+      npm: ${{ steps.check.outputs.npm }}
 
     steps:
       - name: Checkout
@@ -88,6 +95,15 @@ jobs:
           check helm   charts/Chart.yaml  "Helm chart"
           check adrs   .adr-dir            "Architecture Decision Records"
 
+          # A package.json file describes a package to publish to npm, unless it
+          # marks the package as private.
+          if [ -f package.json ] && jq -e '.private != true' package.json > /dev/null; then
+            echo "npm=true" >> $GITHUB_OUTPUT
+            echo '● Public npm package detected via `package.json`' >> $GITHUB_STEP_SUMMARY
+          else
+            echo "○ Public npm package not detected" >> $GITHUB_STEP_SUMMARY
+          fi
+
           if [ -f go.mod ]; then
             # Use the 'toolchain' directive to find the Go version.
             go_version=$(sed -nE 's/^toolchain go([0-9.]+)/\1/p' go.mod)
@@ -108,6 +124,12 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     needs: prepare
+
+    # This job runs code from the repository and its dependencies on every push,
+    # so it may only read the repository. In particular, it can't publish to
+    # npm.
+    permissions:
+      contents: read
 
     outputs:
       branch_protection: "true"
@@ -382,3 +404,61 @@ jobs:
       - name: Push chart to registry
         if: startsWith(github.ref , 'refs/tags/v')
         run: make helm-push
+
+  # Publishing needs the "id-token" permission, which lets the job prove to npm
+  # which repository and workflow it runs in, so that no npm token is needed.
+  # The package's trusted publisher, in its settings on npm, must name the
+  # calling workflow, "ci.yml".
+  npm:
+    name: npm
+    runs-on: ubuntu-latest
+    needs: prepare
+    if: needs.prepare.outputs.npm == 'true' && startsWith(github.ref, 'refs/tags/v')
+
+    steps:
+      # Other tags that start with "v" would publish version 0.0.0.
+      - name: Check that the tag is a version
+        run: |
+          if ! [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::The tag is not a version, such as v1.2.3."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        if: needs.prepare.outputs.go == 'true'
+        uses: actions/setup-go@v7
+        with:
+          go-version: ${{ needs.prepare.outputs.go_version }}
+          cache: false
+
+      # Tools declared in mise.toml, such as pnpm, are installed by mise and run
+      # at those versions by the makefiles.
+      - name: Set up mise
+        if: needs.prepare.outputs.mise == 'true'
+        uses: jdx/mise-action@v5
+
+      # No dependencies are restored from a cache, so that an earlier run can't
+      # affect what's published.
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ${{ needs.prepare.outputs.nodejs_version_file }}
+          node-version: ${{ needs.prepare.outputs.nodejs_version_file == '' && 'lts/*' || '' }}
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: make link-dependencies
+
+      - name: Set package version
+        run: make set-package-version
+
+      # A pre-release, such as v1.2.3-rc.1, gets the "next" tag on npm, so that
+      # installing the package without naming a version doesn't choose it.
+      - name: Publish package
+        run: pnpm publish --no-git-checks ${{ contains(github.ref_name, '-') && '--tag next' || '' }}

@@ -32,8 +32,7 @@ Docker package can resolve the image as `$(DOCKER_REPO):$(firstword $(DOCKER_TAG
 
 Tagged releases keep the existing `make docker-push` path and registry login.
 That path pushes rather than loading the image, so a hook that runs it locally
-must pull the already-pushed image first. The release-publishing workflow and
-Terraform caller templates are unchanged.
+must pull the already-pushed image first.
 
 Run the same hook locally after building the image:
 
@@ -41,3 +40,18 @@ Run the same hook locally after building the image:
 make docker
 make --eval='ci-docker::' ci-docker
 ```
+
+## Publishing npm packages
+
+A tag such as `v1.2.3` publishes the repository's npm package at that version,
+unless `package.json` marks it as private. A pre-release, such as
+`v1.2.3-rc.1`, is published under the `next` tag.
+
+npm must be told to accept the publish. In the package's settings on npm, add a
+[trusted publisher] for GitHub Actions with the organization `dogmatiq`, the
+repository's name and the workflow filename `ci.yml`, and allow `npm publish`.
+A package must exist on npm before it has settings.
+
+<!-- references -->
+
+[trusted publisher]: https://docs.npmjs.com/trusted-publishers
