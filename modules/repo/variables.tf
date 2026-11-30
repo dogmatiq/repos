@@ -48,9 +48,13 @@ variable "workflow" {
   type = object({
     name = optional(string),
 
-    # Indicates whether the workflow may prove which repository it runs in, as
-    # publishing to npm requires.
-    id_token_write = optional(bool, false)
+    # The write permissions that the workflow gets, such as "id_token_write",
+    # which publishing to npm requires. Each is GitHub's name for a permission,
+    # with underscores in place of hyphens, followed by "_write".
+    #
+    # With an empty list, the workflow gets GitHub's default permissions.
+    # Otherwise it gets the listed ones, and may read the repository.
+    permissions = optional(set(string), [])
   })
   default  = {}
   nullable = true
@@ -80,8 +84,8 @@ locals {
 
   has_workflow = local.unarchived && var.workflow != null
   workflow = {
-    name           = local.has_workflow ? coalesce(var.workflow.name, "ci") : ""
-    id_token_write = local.has_workflow ? var.workflow.id_token_write : false
+    name        = local.has_workflow ? coalesce(var.workflow.name, "ci") : ""
+    permissions = local.has_workflow ? var.workflow.permissions : []
   }
 
   enable_branch_protection     = local.unarchived && local.has_workflow && !var.private # not supported by private repos on free-tier

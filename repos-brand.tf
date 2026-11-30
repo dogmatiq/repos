@@ -20,7 +20,7 @@ module "repo_design_system" {
   languages   = ["js"]
 
   workflow = {
-    id_token_write = true # publishes to npm
+    permissions = ["id_token_write"] # publishes to npm
   }
 
   copyright = {
