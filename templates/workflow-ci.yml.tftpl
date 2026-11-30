@@ -52,12 +52,14 @@ jobs:
     name: Shared
     uses: dogmatiq/repos/.github/workflows/shared-${workflow.name}.yml@main
     secrets: inherit
+    %{~ if workflow.id_token_write ~}
     # What the jobs of the shared workflow may do, unless a job there limits
     # itself further. "id-token" is for publishing to npm.
     permissions:
       contents: read
       id-token: write
       packages: write
+    %{~ endif ~}
     %{~ if length(workflow.services) != 0 ~}
     with:
     %{~ for service in workflow.services ~}

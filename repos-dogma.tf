@@ -105,6 +105,10 @@ module "repo_protobuf" {
   description = "Protocol Buffers and gRPC definitions for Dogma, with generated code for Go and TypeScript."
   languages   = ["go", "js"]
 
+  workflow = {
+    id_token_write = true # publishes to npm
+  }
+
   copyright = {
     since = 2026
   }

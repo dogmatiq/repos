@@ -408,7 +408,8 @@ jobs:
   # Publishing needs the "id-token" permission, which lets the job prove to npm
   # which repository and workflow it runs in, so that no npm token is needed.
   # The package's trusted publisher, in its settings on npm, must name the
-  # calling workflow, "ci.yml".
+  # calling workflow, "ci.yml". That workflow allows the permission only if the
+  # repository's Terraform settings include "id_token_write".
   npm:
     name: npm
     runs-on: ubuntu-latest
