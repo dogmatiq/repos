@@ -46,8 +46,8 @@ variable "template" {
 variable "workflow" {
   description = "Override the GitHub Actions workflow, otherwise it is determined based on the specified language"
   type = object({
-    name     = optional(string),
-    services = optional(set(string), [])
+    name        = optional(string),
+    permissions = optional(map(string), {})
   })
   default  = {}
   nullable = true
@@ -77,8 +77,8 @@ locals {
 
   has_workflow = local.unarchived && var.workflow != null
   workflow = {
-    name     = local.has_workflow ? coalesce(var.workflow.name, "ci") : ""
-    services = local.has_workflow ? var.workflow.services : []
+    name        = local.has_workflow ? coalesce(var.workflow.name, "ci") : ""
+    permissions = local.has_workflow ? var.workflow.permissions : {}
   }
 
   enable_branch_protection     = local.unarchived && local.has_workflow && !var.private # not supported by private repos on free-tier

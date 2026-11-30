@@ -189,14 +189,6 @@ module "repo_sqltest" {
   languages      = ["go"]
   archive_status = "archived"
 
-  workflow = {
-    services = [
-      "postgres",
-      "mysql",
-      "mariadb",
-    ]
-  }
-
   copyright = {
     since = 2020
   }
@@ -208,14 +200,6 @@ module "repo_verity" {
   description    = "🚫 An event-sourced Dogma engine."
   languages      = ["go"]
   archive_status = "archived"
-
-  workflow = {
-    services = [
-      "postgres",
-      "mysql",
-      "mariadb",
-    ]
-  }
 
   copyright = {
     since = 2019

@@ -52,9 +52,9 @@ jobs:
     name: Shared
     uses: dogmatiq/repos/.github/workflows/shared-${workflow.name}.yml@main
     secrets: inherit
-    %{~ if length(workflow.services) != 0 ~}
-    with:
-    %{~ for service in workflow.services ~}
-      "${service}": true
-    %{~ endfor}
-    %{endif ~}
+    %{~ if length(workflow.permissions) != 0 ~}
+    permissions:
+    %{~ for name, access in merge({ contents = "read" }, workflow.permissions) ~}
+      ${name}: ${access}
+    %{~ endfor ~}
+    %{~ endif ~}

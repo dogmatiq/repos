@@ -64,15 +64,6 @@ module "repo_projectionkit" {
   description = "Build Dogma projections using popular database systems."
   languages   = ["go"]
 
-  workflow = {
-    services = [
-      "dynamodb",
-      "postgres",
-      "mysql",
-      "mariadb",
-    ]
-  }
-
   copyright = {
     since = 2019
   }
@@ -85,15 +76,6 @@ module "repo_projectionkit_js" {
   template    = null
   languages   = ["js"]
 
-  workflow = {
-    services = [
-      "dynamodb",
-      "postgres",
-      "mysql",
-      "mariadb",
-    ]
-  }
-
   copyright = {
     since = 2026
   }
@@ -104,6 +86,10 @@ module "repo_protobuf" {
   name        = "protobuf"
   description = "Protocol Buffers and gRPC definitions for Dogma, with generated code for Go and TypeScript."
   languages   = ["go", "js"]
+
+  workflow = {
+    permissions = { id-token = "write" } # publishes to npm
+  }
 
   copyright = {
     since = 2026

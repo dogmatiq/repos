@@ -19,6 +19,10 @@ module "repo_design_system" {
   template    = null
   languages   = ["js"]
 
+  workflow = {
+    permissions = { id-token = "write" } # publishes to npm
+  }
+
   copyright = {
     since = 2026
   }
