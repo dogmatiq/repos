@@ -48,10 +48,9 @@ variable "workflow" {
   type = object({
     name = optional(string),
 
-    # The permissions that the workflow gets, such as { id_token = "write" },
+    # The permissions that the workflow gets, such as { id-token = "write" },
     # which publishing to npm requires. Each key is GitHub's name for a
-    # permission, with underscores in place of hyphens, and each value is
-    # "read" or "write".
+    # permission, and each value is "read" or "write".
     #
     # With an empty map, the workflow gets GitHub's default permissions.
     # Otherwise it gets those in the map, and may read the repository.

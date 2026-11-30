@@ -88,7 +88,7 @@ module "repo_protobuf" {
   languages   = ["go", "js"]
 
   workflow = {
-    permissions = { id_token = "write" } # publishes to npm
+    permissions = { id-token = "write" } # publishes to npm
   }
 
   copyright = {

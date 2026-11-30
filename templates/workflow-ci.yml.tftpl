@@ -57,6 +57,6 @@ jobs:
     # itself further.
     permissions:
     %{~ for name, access in merge({ contents = "read" }, workflow.permissions) ~}
-      ${replace(name, "_", "-")}: ${access}
+      ${name}: ${access}
     %{~ endfor ~}
     %{~ endif ~}
