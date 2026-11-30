@@ -429,6 +429,7 @@ jobs:
         with:
           persist-credentials: false
 
+      # A package's build may run Go, such as to generate code.
       - name: Set up Go
         if: needs.prepare.outputs.go == 'true'
         uses: actions/setup-go@v7
