@@ -1,32 +1,5 @@
 on:
   workflow_call:
-    inputs:
-      minio:
-        description: Run a MinIO service during the build.
-        type: boolean
-        required: false
-        default: false
-      dynamodb:
-        description: Run a DynamoDB service during the build.
-        type: boolean
-        required: false
-        default: false
-      postgres:
-        description: Run a PostgreSQL service during the build.
-        type: boolean
-        required: false
-        default: false
-      mariadb:
-        description: Run a MariaDB service during the build.
-        type: boolean
-        required: false
-        default: false
-      mysql:
-        description: Run a MySQL service during the build.
-        type: boolean
-        required: false
-        default: false
-
     secrets:
       CODECOV_TOKEN:
         required: false
@@ -135,31 +108,6 @@ jobs:
       branch_protection: "true"
 
     steps:
-      - name: Setup service environment variables
-        run: |
-          if ${{ inputs.minio }}; then
-            echo "DOGMATIQ_TEST_MINIO_ENDPOINT=http://localhost:${{ job.services.minio.ports['9000'] }}" >> $GITHUB_ENV
-            echo "DOGMATIQ_TEST_MINIO_ACCESS_KEY=minio" >> $GITHUB_ENV
-            echo "DOGMATIQ_TEST_MINIO_SECRET_KEY=password" >> $GITHUB_ENV
-          fi
-
-          if ${{ inputs.dynamodb }}; then
-            echo "DOGMATIQ_TEST_DYNAMODB_ENDPOINT=http://localhost:${{ job.services.dynamodb.ports['8000'] }}" >> $GITHUB_ENV
-          fi
-
-          if ${{ inputs.postgres }}; then
-            echo "DOGMATIQ_TEST_DSN_POSTGRESQL_PGX=user=postgres password=rootpass sslmode=disable host=127.0.0.1 port=${{ job.services.postgres.ports['5432'] }}" >> $GITHUB_ENV
-            echo "DOGMATIQ_TEST_DSN_POSTGRESQL_POSTGRES=postgres://postgres:rootpass@127.0.0.1:${{ job.services.postgres.ports['5432'] }}?sslmode=disable" >> $GITHUB_ENV
-          fi
-
-          if ${{ inputs.mysql }}; then
-            echo "DOGMATIQ_TEST_DSN_MYSQL_MYSQL=root:rootpass@tcp(127.0.0.1:${{ job.services.mysql.ports['3306'] }})/mysql" >> $GITHUB_ENV
-          fi
-
-          if ${{ inputs.mariadb }}; then
-            echo "DOGMATIQ_TEST_DSN_MARIADB_MYSQL=root:rootpass@tcp(127.0.0.1:${{ job.services.mariadb.ports['3306'] }})/mysql" >> $GITHUB_ENV
-          fi
-
       - name: Install ADR tools
         if: needs.prepare.outputs.adrs == 'true'
         run: |
@@ -223,74 +171,6 @@ jobs:
         with:
           fail_ci_if_error: true
           token: ${{ secrets.CODECOV_TOKEN }}
-
-    services:
-      minio:
-        image: ${{ inputs.minio && 'bitnami/minio:latest' || '' }}
-        options: >-
-          --health-cmd "curl -f http://localhost:9000/minio/health/ready"
-          --health-interval 2s
-          --health-timeout 10s
-          --health-start-period 30s
-          --health-retries 10
-        ports:
-          - 9000/tcp
-        env:
-          MINIO_ROOT_USER: minio
-          MINIO_ROOT_PASSWORD: password
-          MINIO_SKIP_CLIENT: "yes"
-
-      dynamodb:
-        image: ${{ inputs.dynamodb && 'amazon/dynamodb-local:latest' || '' }}
-        options: >-
-          --health-cmd "curl http://localhost:8000"
-          --health-interval 2s
-          --health-timeout 10s
-          --health-start-period 30s
-          --health-retries 10
-        ports:
-          - 8000/tcp
-
-      mysql:
-        image: ${{ inputs.mysql && 'mysql:latest' || '' }}
-        options: >-
-          --mount type=tmpfs,destination=/var/lib/mysql
-          --health-cmd="mysqladmin ping --host 127.0.0.1 --port 3306 --user root --password=rootpass"
-          --health-interval 2s
-          --health-timeout 10s
-          --health-start-period 30s
-          --health-retries 10
-        ports:
-          - 3306/tcp
-        env:
-          MYSQL_ROOT_PASSWORD: rootpass
-
-      mariadb:
-        image: ${{ inputs.mariadb && 'mariadb:latest' || '' }}
-        options: >-
-          --mount type=tmpfs,destination=/var/lib/mysql
-          --health-cmd="healthcheck.sh --su-mysql --connect --innodb_initialized"
-          --health-interval 2s
-          --health-timeout 10s
-          --health-start-period 30s
-          --health-retries 10
-        ports:
-          - 3306/tcp
-        env:
-          MARIADB_ROOT_PASSWORD: rootpass
-
-      postgres:
-        image: ${{ inputs.postgres && 'postgres:latest' || '' }}
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 2s
-          --health-timeout 10s
-          --health-start-period 30s
-          --health-retries 10
-        ports:
-          - 5432/tcp
-        env:
-          POSTGRES_PASSWORD: rootpass
 
   docker:
     name: Docker

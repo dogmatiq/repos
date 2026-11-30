@@ -46,8 +46,7 @@ variable "template" {
 variable "workflow" {
   description = "Override the GitHub Actions workflow, otherwise it is determined based on the specified language"
   type = object({
-    name     = optional(string),
-    services = optional(set(string), []),
+    name = optional(string),
 
     # Indicates whether the workflow may prove which repository it runs in, as
     # publishing to npm requires.
@@ -82,7 +81,6 @@ locals {
   has_workflow = local.unarchived && var.workflow != null
   workflow = {
     name           = local.has_workflow ? coalesce(var.workflow.name, "ci") : ""
-    services       = local.has_workflow ? var.workflow.services : []
     id_token_write = local.has_workflow ? var.workflow.id_token_write : false
   }
 

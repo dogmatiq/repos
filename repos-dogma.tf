@@ -64,15 +64,6 @@ module "repo_projectionkit" {
   description = "Build Dogma projections using popular database systems."
   languages   = ["go"]
 
-  workflow = {
-    services = [
-      "dynamodb",
-      "postgres",
-      "mysql",
-      "mariadb",
-    ]
-  }
-
   copyright = {
     since = 2019
   }
@@ -84,15 +75,6 @@ module "repo_projectionkit_js" {
   description = "Build Dogma projections in JavaScript or TypeScript using popular database systems."
   template    = null
   languages   = ["js"]
-
-  workflow = {
-    services = [
-      "dynamodb",
-      "postgres",
-      "mysql",
-      "mariadb",
-    ]
-  }
 
   copyright = {
     since = 2026

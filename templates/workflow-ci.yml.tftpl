@@ -60,9 +60,3 @@ jobs:
       id-token: write
       packages: write
     %{~ endif ~}
-    %{~ if length(workflow.services) != 0 ~}
-    with:
-    %{~ for service in workflow.services ~}
-      "${service}": true
-    %{~ endfor}
-    %{endif ~}
